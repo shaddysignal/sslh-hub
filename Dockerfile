@@ -1,12 +1,17 @@
-# syntax=docker/dockerfile:1
-FROM alpine:3.24
+# There is no syntax directive on purpose: one would make every build download
+# and run a Dockerfile frontend image from a tag that can move. Without it the
+# frontend built into BuildKit is used, and CI pins BuildKit itself by digest.
 
-# sslh ships in Alpine's community repository.
+# The base image is pinned by digest, so a build cannot silently pick up
+# different contents under the same tag. Dependabot proposes digest updates.
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+
+# sslh ships in Alpine's community repository. apk verifies everything it
+# installs against the signing keys inside the pinned base image.
 #
-# "apk upgrade" pulls in Alpine's security fixes for the packages that are
-# already in the base image (busybox, openssl, ...). The alpine:3.24 image is
-# only rebuilt now and then, so without it the image keeps shipping fixed CVEs
-# until the next base image release, and the vulnerability scan fails.
+# "apk upgrade" keeps the weekly rebuild delivering Alpine's security fixes for
+# the packages that are already in the base image, even while the base digest
+# above stays the same.
 #
 # The release branch keeps one major.minor of sslh and only receives security
 # rebuilds, so the package is deliberately not pinned to an -rN revision: a

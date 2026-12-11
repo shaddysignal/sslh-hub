@@ -1,12 +1,21 @@
 version: 2
 updates:
-  # Base image in the Dockerfile (e.g. alpine 3.24 -> 3.25).
+  # The base image in /Dockerfile (tag and digest, e.g. alpine 3.24 -> 3.25)
+  # and the digest-pinned CI images in /.github/ci/images.Dockerfile.
   - package-ecosystem: docker
-    directory: /
+    directories:
+      - /
+      - /.github/ci
     schedule:
       interval: weekly
+    # Wait a week before proposing a new release: most hijacked releases are
+    # found and withdrawn within days. Security updates are not delayed.
+    cooldown:
+      default-days: 7
   # SHA-pinned actions in .github/workflows.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
