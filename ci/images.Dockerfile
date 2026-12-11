@@ -5,6 +5,10 @@
 # here by its stage name; the workflow and .github/scripts/lint.sh get every
 # image reference from that script and from nowhere else.
 #
+# It lives outside .github/ on purpose: GitHub refuses Dependabot changes under
+# .github/ for every ecosystem except github-actions, so docker updates for a
+# file there fail with "invalid or unauthorized changes".
+#
 # A tag can be pointed at different contents at any time; a digest cannot. The
 # tag stays next to the digest only so that people and Dependabot can tell
 # which release the digest belongs to.

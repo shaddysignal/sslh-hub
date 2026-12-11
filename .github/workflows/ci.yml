@@ -2,7 +2,7 @@ name: CI
 
 # Supply-chain rules for this workflow:
 #   - Actions are pinned to full commit SHAs and container images to digests.
-#     The images are listed in .github/ci/images.Dockerfile and looked up with
+#     The images are listed in ci/images.Dockerfile and looked up with
 #     .github/scripts/ci-image.sh. Dependabot proposes updates for both, and
 #     the lint job checks every action pin against the upstream release tag.
 #   - Nothing is restored from the Actions cache. Any job on a branch can write

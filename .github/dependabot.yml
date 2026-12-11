@@ -1,11 +1,11 @@
 version: 2
 updates:
   # The base image in /Dockerfile (tag and digest, e.g. alpine 3.24 -> 3.25)
-  # and the digest-pinned CI images in /.github/ci/images.Dockerfile.
+  # and the digest-pinned CI images in /ci/images.Dockerfile.
   - package-ecosystem: docker
     directories:
       - /
-      - /.github/ci
+      - /ci
     schedule:
       interval: weekly
     # Wait a week before proposing a new release: most hijacked releases are

@@ -3,14 +3,14 @@
 #
 #   .github/scripts/ci-image.sh NAME
 #
-# NAME is a stage name in .github/ci/images.Dockerfile, for example trivy. The
+# NAME is a stage name in ci/images.Dockerfile, for example trivy. The
 # script fails unless exactly one stage has that name and its image is pinned
 # by a sha256 digest, so a missing or loosened pin stops the pipeline instead
 # of letting an action fall back to whatever tag it uses by default.
 set -eu
 
 name=${1:?usage: ci-image.sh NAME}
-file=${CI_IMAGES_FILE:-$(dirname "$0")/../ci/images.Dockerfile}
+file=${CI_IMAGES_FILE:-$(dirname "$0")/../../ci/images.Dockerfile}
 
 refs=$(awk -v name="$name" \
     'toupper($1) == "FROM" && toupper($3) == "AS" && $4 == name && NF == 4 { print $2 }' "$file")
