@@ -47,8 +47,9 @@ jobs:
           context: .
           load: true
           tags: ${{ env.TEST_IMAGE }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # No build cache, here or in the publish job: a cached
+          # "apk upgrade" layer would keep the weekly rebuild from picking up
+          # Alpine's security fixes. The image builds in seconds anyway.
       - name: Record the sslh version
         id: version
         run: |
@@ -118,7 +119,6 @@ jobs:
           annotations: ${{ steps.meta.outputs.annotations }}
           provenance: mode=max
           sbom: true
-          cache-from: type=gha
       - name: Summary
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
