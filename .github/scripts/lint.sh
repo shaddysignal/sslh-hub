@@ -4,7 +4,7 @@
 #   .github/scripts/lint.sh [hadolint|shellcheck|actionlint|zizmor]...
 #
 # Without arguments every linter runs. Each one comes from a digest-pinned
-# image (see .github/ci/images.Dockerfile) and runs in a container that has no
+# image (see ci/images.Dockerfile) and runs in a container that has no
 # network, no capabilities, a read-only root filesystem and a read-only view of
 # the repository. A linter that turned hostile could report a wrong result, but
 # it could neither change the checkout nor send anything anywhere.
