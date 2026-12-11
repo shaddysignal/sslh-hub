@@ -16,6 +16,8 @@ sslh configuration file.
   switched off.
 - Rebuilt weekly so Alpine security fixes reach the image, and scanned with
   Trivy before publishing.
+- Base image and build tools pinned by digest; signed build provenance for
+  every published image.
 
 Images: `shaddysignal/sslh-hub` on Docker Hub and `ghcr.io/shaddysignal/sslh-hub`.
 Tags: `latest`, the sslh version such as `2.3.1`, and a dated build such as
@@ -167,23 +169,61 @@ address, so per-IP rate limiting or banning has to happen in front of sslh or
 in transparent mode.
 
 **Image contents.** sslh, its three small libraries, BusyBox and apk. No
-package cache, no shell history, no setuid binaries. The image is rebuilt from
-`alpine:3.24` every week and the build fails on HIGH or CRITICAL findings that
-have a fix. Pin a dated tag when you need reproducible deployments.
+package cache, no shell history, no setuid binaries. The image is rebuilt every
+week from a digest-pinned `alpine:3.24` base with Alpine's current package
+updates applied, and the build fails on HIGH or CRITICAL findings that have a
+fix. Pin the image digest, or at least a dated tag, when you need reproducible
+deployments.
+
+**Supply chain.** Every action and container image the build pipeline uses is
+pinned: the GitHub Actions by commit SHA, checked against the upstream release
+tag on every run, and BuildKit, QEMU, the SBOM generator, the linters and the
+scanner by image digest. Updates arrive as Dependabot pull requests, normally
+no sooner than a week after a release. Nothing is restored from caches.
+
+The image is built once, in a job that holds no credentials. That job runs the
+smoke test on the amd64 image and scans every platform. A separate job, which
+runs no build tools, then copies exactly that image to the registries and
+checks the digest, so what is published is what was tested. Each published
+image has an SBOM and a provenance record attached, and GitHub keeps a signed
+attestation that ties the image digest to the workflow run that built it.
+Check an image against it with the GitHub CLI:
+
+```bash
+gh attestation verify oci://ghcr.io/shaddysignal/sslh-hub:latest \
+  --repo shaddysignal/sslh-hub \
+  --signer-workflow shaddysignal/sslh-hub/.github/workflows/ci.yml \
+  --source-ref refs/heads/master
+```
+
+The Docker Hub image has the same digest and is checked the same way, with
+`oci://docker.io/shaddysignal/sslh-hub:latest`. The check fails for an image
+that was not built by this workflow on the `master` branch. Dated tags from
+before attestations were introduced have none.
 
 ## Building and testing
 
 ```bash
 docker build -t sslh-hub:test .
 tests/smoke.sh sslh-hub:test
+.github/scripts/lint.sh
 ```
 
 The smoke test starts throw-away backends on a private network and checks
 protocol routing, the configuration-file mode, both hardened run modes and
-clean shutdown. CI runs hadolint, shellcheck, actionlint, the smoke test and a
-Trivy scan before publishing. After a publish it copies this README to the
-Docker Hub overview, which needs an access token with read, write and delete
-scope.
+clean shutdown. `lint.sh` runs hadolint, shellcheck, actionlint and zizmor
+from pinned images, without network access. CI runs the linters, builds the
+image for every platform, runs the smoke test and a Trivy scan on that build,
+and then publishes it. After a publish it copies this README to the Docker Hub
+overview.
+
+Publishing uses the `release` environment of the GitHub repository. Its
+secrets are `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (an access token with read
+and write scope, used to push) and `DOCKERHUB_OVERVIEW_TOKEN` (read, write and
+delete scope, used only to update the overview; without it `DOCKERHUB_TOKEN`
+is used and needs that scope itself). `.github/scripts/repo-settings.sh`
+applies the repository settings the pipeline relies on: the environment's
+branch restriction, the allowed actions and the rules for the default branch.
 
 ## Upgrading from the 2018 image
 

@@ -9,7 +9,13 @@
 set -eu
 
 IMAGE=${1:-sslh-hub:test}
-ALPINE=${ALPINE_IMAGE:-alpine:3.24}
+# The helper containers use the digest-pinned base image named in the
+# Dockerfile, so the test pulls nothing the build does not already trust.
+ALPINE=${ALPINE_IMAGE:-$(awk 'toupper($1) == "FROM" { print $2; exit }' "$(dirname "$0")/../Dockerfile")}
+if [ -z "$ALPINE" ]; then
+    echo "smoke.sh: no FROM line found in the Dockerfile; set ALPINE_IMAGE" >&2
+    exit 1
+fi
 NET="sslh-smoke-$$"
 SSLH="sslh-$$"
 SSHB="sshb-$$"
